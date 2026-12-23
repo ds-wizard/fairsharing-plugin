@@ -8,6 +8,7 @@ import {
     PolicyModeSchema,
     RegistrySchema,
 } from '../data/integration-settings-data'
+import { SettingsData } from '../data/settings-data'
 
 const REGISTRIES = [
     { value: 'standard', label: 'Standards' },
@@ -25,7 +26,7 @@ const POLICY_MODES = [
 export function IntegrationEditor({
     pluginIntegrationSettings,
     onPluginIntegrationSettingsChange,
-}: KnowledgeModelIntegrationEditorComponentProps<null, null, IntegrationSettingsData>) {
+}: KnowledgeModelIntegrationEditorComponentProps<SettingsData, null, IntegrationSettingsData>) {
     const settings = pluginIntegrationSettings ?? IntegrationSettingsDataCodec.parseOrInit(null)
     const change = (patch: Partial<IntegrationSettingsData>) =>
         onPluginIntegrationSettingsChange({ ...settings, ...patch })

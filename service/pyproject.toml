@@ -1,6 +1,6 @@
 [project]
 name = "fairsharing-plugin-service"
-version = "0.1.1"
+version = "0.2.0"
 description = "Service for the FAIRsharing plugin: GraphQL search, policy-aware suggestions and policy compliance."
 keywords = ["wizard", "plugin", "fairsharing"]
 license = "MIT"
@@ -17,6 +17,7 @@ classifiers = [
 ]
 requires-python = ">=3.13, <4"
 dependencies = [
+    "cryptography>=50,<52",
     "fastapi>=0.120,<1.0",
     "httpx>=0.28,<1.0",
 ]

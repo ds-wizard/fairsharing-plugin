@@ -1,11 +1,13 @@
 import json
 
+import cryptography.fernet
 import fastapi.testclient
 import httpx
 import pytest
 
 from fairsharing_plugin_service import create_app
 from fairsharing_plugin_service.config import Config
+from fairsharing_plugin_service.keys import KeyUnreadableError
 
 WIZARD = 'http://wizard.test/wizard-api'
 FS = 'http://fs.test'
@@ -30,6 +32,8 @@ class Upstream:
 
     def __init__(self) -> None:
         self.graphql_calls: list[dict] = []
+        self.keys = {'secret'}
+        self.fairsharing_down = False
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         url = str(request.url)
@@ -41,8 +45,14 @@ class Upstream:
                 'ch.q3': reply(STD_A),
                 'ch.q4': {'value': {'type': 'StringReply', 'value': 'x'}},
             }})
+        if url == f'{WIZARD}/plugin-settings?tenant=true':
+            token = request.headers['Authorization']
+            return httpx.Response(200 if token == 'Bearer admin' else 403,
+                                  json=[])
         if url == f'{FS}/graphql':
-            if request.headers.get('X-GraphQL-Key') != 'secret':
+            if self.fairsharing_down:
+                raise httpx.ConnectError('down')
+            if request.headers.get('X-GraphQL-Key') not in self.keys:
                 return httpx.Response(501, json={'error': 'Not found.'})
             body = json.loads(request.content)
             self.graphql_calls.append(body)
@@ -149,3 +159,76 @@ def test_rejects_unknown_wizard_and_bad_token(client):
     assert res.status_code == 403
     res = client.post('/search', json={**CTX, 'userToken': 'nope'})
     assert res.status_code == 401
+
+
+ENCRYPTION_KEY = cryptography.fernet.Fernet.generate_key().decode()
+ADMIN = {'wizardApiUrl': WIZARD, 'userToken': 'admin'}
+
+
+def make_client(upstream, *, key='secret', encryption_key=ENCRYPTION_KEY,
+                wizards=(WIZARD,)):
+    cfg = Config(FS, key, wizards, encryption_key=encryption_key)
+    return fastapi.testclient.TestClient(
+        create_app(cfg, httpx.MockTransport(upstream.handle)),
+    )
+
+
+def connection(client, **body):
+    res = client.post('/connection-test', json={**ADMIN, **body})
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_new_key_is_tested_encrypted_and_used(upstream):
+    upstream.keys = {'tenant-key'}
+    client = make_client(upstream, key='')
+    assert connection(client) == {'status': 'noKey', 'encryptedKey': None}
+    result = connection(client, newKey=' tenant-key ')
+    assert result['status'] == 'ok'
+    # the search and the policy lookup
+    assert len(upstream.graphql_calls) == 2
+    encrypted = result['encryptedKey']
+    assert 'tenant-key' not in encrypted
+    assert connection(client, encryptedKey=encrypted)['status'] == 'ok'
+    search = {**CTX, 'q': 'a'}
+    assert client.post('/search', json=search).status_code == 502
+    search['encryptedKey'] = encrypted
+    assert client.post('/search', json=search).status_code == 200
+
+
+def test_connection_test_says_what_is_wrong(upstream):
+    client = make_client(upstream)
+    result = connection(client, newKey='wrong')
+    assert result == {'status': 'rejected', 'encryptedKey': None}
+    assert connection(client, encryptedKey='junk')['status'] == 'unreadable'
+    upstream.fairsharing_down = True
+    assert connection(client, newKey='secret')['status'] == 'unavailable'
+    for encryption_key in ('', 'not a Fernet key'):
+        no_cipher = make_client(upstream, encryption_key=encryption_key)
+        result = connection(no_cipher, newKey='secret')
+        assert result['status'] == 'noEncryption'
+
+
+def test_connection_test_is_for_administrators(upstream):
+    client = make_client(upstream)
+    body = {**ADMIN, 'userToken': 'user-token', 'newKey': 'secret'}
+    assert client.post('/connection-test', json=body).status_code == 403
+    body = {**ADMIN, 'wizardApiUrl': 'http://evil', 'newKey': 'secret'}
+    assert client.post('/connection-test', json=body).status_code == 403
+    assert upstream.graphql_calls == []
+
+
+def test_encrypted_key_works_only_for_its_wizard(upstream):
+    client = make_client(upstream)
+    encrypted = connection(client, newKey='secret')['encryptedKey']
+    cipher = client.app.state.cipher
+    assert cipher.decrypt(encrypted, WIZARD + '/') == 'secret'
+    with pytest.raises(KeyUnreadableError):
+        cipher.decrypt(encrypted, 'http://other.test/wizard-api')
+
+
+def test_unreadable_key_does_not_fall_back(upstream):
+    # the service's own key must not hide that the saved one is broken
+    client = make_client(upstream)
+    body = {**CTX, 'q': 'a', 'encryptedKey': 'junk'}
+    assert client.post('/search', json=body).status_code == 502

@@ -63,12 +63,26 @@ The text of a reply is a link to the record's DOI. Its `raw` value has `source` 
 `id`, `doi`, `name`, `abbreviation`, `registry` and `homepage`. `homepage` can be `null`: FAIRsharing does not
 return it for records that come from a policy rather than from the search.
 
+### In the settings
+
+An administrator can set the FAIRsharing key in **Administration → Settings → Plugins → FAIRsharing**:
+
+1. Enter the key and choose **Test and use this key**. The plugin runs a search and a policy lookup with it.
+2. If the key works, **Save** the settings.
+
+**Test connection** checks the saved key at any time, or the service's default key when none is saved.
+**Remove key** goes back to the default key.
+
+The wizard sends plugin settings to every signed-in user, so the key is stored there only encrypted, and only
+the service that encrypted it can read it, for the same wizard address. Only those who may change the
+settings of the organization can test and set a key; an administrator of a single workspace cannot.
+
 ## How to Install
 
 The plugin needs its service: without it, the search and the compliance check only report that they are not
 available.
 
-1. Get a GraphQL key from FAIRsharing.
+1. Get a GraphQL key from FAIRsharing. It can be set for the service or in the [settings](#in-the-settings).
 2. Run the service with the [configuration](#service-configuration) below, reachable from the browser at
    `/gateway/plugins/2a5df1ea-5100-4fad-8973-672febbb27e6` on the wizard's address.
 3. Install the plugin as described on the
@@ -82,8 +96,11 @@ TODO: how the service is deployed behind the gateway is not decided or tested ye
 | Variable | Meaning |
 |---|---|
 | `FAIRSHARING_API` | FAIRsharing API, `https://api.fairsharing.org` by default |
-| `FAIRSHARING_GRAPHQL_KEY` | the GraphQL key issued by FAIRsharing (an account's login is not enough) |
+| `FAIRSHARING_GRAPHQL_KEY` | the default GraphQL key issued by FAIRsharing (an account's login is not enough), used when the settings have none |
+| `FAIRSHARING_ENCRYPTION_KEY` | encrypts the keys in the settings; without it, no key can be set there. If it changes, the keys must be entered again |
 | `WIZARD_API_URLS` | comma-separated wizard API URLs the service may send the user's token to; `*` allows any |
+
+Generate the encryption key with `openssl rand -base64 32 | tr '+/' '-_'`.
 
 ## How it is built
 
@@ -91,7 +108,8 @@ TODO: how the service is deployed behind the gateway is not decided or tested ye
   (the wizard's gateway in production, `http://localhost:8000` in development) with the project UUID, the
   wizard API URL and the signed-in user's token.
 - `service/`: FastAPI. It reads the project's replies from the wizard as that user, and queries the
-  FAIRsharing GraphQL API with a key (`X-GraphQL-Key`). Search results are
+  FAIRsharing GraphQL API with a key (`X-GraphQL-Key`), its own or the encrypted one from the settings, which
+  comes with each request. Search results are
   cached for 5 minutes, policy records for an hour.
 - `km/`: `build.py` generates `dsw.fairsharing-test_0.1.0.km`, a small test KM (metamodel 21) with a list
   of policies and a list of datasets with a standard (`boost`), another standard (`none`) and a
@@ -128,6 +146,11 @@ A local wizard loads the plugin from a row in its `plugin` table (`uuid`, `url` 
 `enabled`, `tenant_uuid`).
 
 ## Changelog
+
+### 0.2.0
+
+- The FAIRsharing key can be set in the plugin settings, where it is stored encrypted.
+- The settings can test the connection to FAIRsharing.
 
 ### 0.1.1
 

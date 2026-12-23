@@ -14,6 +14,7 @@ import {
     IntegrationSettingsData,
     IntegrationSettingsDataCodec,
 } from '../data/integration-settings-data'
+import { SettingsData } from '../data/settings-data'
 import { FairsharingRecord, recordTitle, recordUrl, searchRecords } from '../service'
 
 const DEBOUNCE_MS = 300
@@ -33,18 +34,24 @@ function toReply(record: FairsharingRecord) {
 
 export function IntegrationQuestionnaire({
     project,
+    settings: { encryptedKey },
     pluginIntegrationSettings,
     onReplyChange,
-}: KnowledgeModelIntegrationQuestionnaireComponentProps<null, null, IntegrationSettingsData>) {
-    const settings = pluginIntegrationSettings ?? IntegrationSettingsDataCodec.parseOrInit(null)
-    const { registry, policyMode } = settings
+}: KnowledgeModelIntegrationQuestionnaireComponentProps<
+    SettingsData,
+    null,
+    IntegrationSettingsData
+>) {
+    const integrationSettings =
+        pluginIntegrationSettings ?? IntegrationSettingsDataCodec.parseOrInit(null)
+    const { registry, policyMode } = integrationSettings
     const [q, setQ] = useState('')
     const [records, setRecords] = useState<FairsharingRecord[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | undefined>()
 
     // in "only" mode an empty query lists every record of the chosen policies
-    const active = q.trim() !== '' || settings.policyMode === 'only'
+    const active = q.trim() !== '' || policyMode === 'only'
 
     useEffect(() => {
         if (!project || !active) {
@@ -55,7 +62,7 @@ export function IntegrationQuestionnaire({
         const timer = setTimeout(() => {
             setLoading(true)
             setError(undefined)
-            searchRecords(project.uuid, { registry, policyMode }, q)
+            searchRecords(project.uuid, encryptedKey, { registry, policyMode }, q)
                 .then((result) => current && setRecords(result))
                 .catch(() => current && setError('FAIRsharing search is not available.'))
                 .finally(() => current && setLoading(false))
@@ -64,12 +71,12 @@ export function IntegrationQuestionnaire({
             current = false
             clearTimeout(timer)
         }
-    }, [project, active, registry, policyMode, q])
+    }, [project, encryptedKey, active, registry, policyMode, q])
 
     return (
         <Stack>
             <TextField
-                label={`Search FAIRsharing ${settings.registry} records`}
+                label={`Search FAIRsharing ${registry} records`}
                 type="search"
                 value={q}
                 onChange={setQ}
@@ -79,7 +86,7 @@ export function IntegrationQuestionnaire({
                     <EmptyState
                         title="Nothing found"
                         description={
-                            settings.policyMode === 'only'
+                            policyMode === 'only'
                                 ? 'The chosen policies recommend no matching records.'
                                 : 'Try another name or abbreviation.'
                         }

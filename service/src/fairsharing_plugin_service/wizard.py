@@ -21,6 +21,19 @@ class WizardClient:
         response.raise_for_status()
         return response.json().get('replies') or {}
 
+    async def check_can_change_settings(
+        self,
+        api_url: str,
+        user_token: str,
+    ) -> None:
+        # the wizard lists plugin settings only to those who may change them
+        response = await self.client.get(
+            f'{api_url.rstrip("/")}/plugin-settings',
+            params={'tenant': 'true'},
+            headers={'Authorization': f'Bearer {user_token}'},
+        )
+        response.raise_for_status()
+
 
 def fairsharing_picks(replies: dict) -> list[dict]:
     # FAIRsharing records chosen in the project (raw values of replies).

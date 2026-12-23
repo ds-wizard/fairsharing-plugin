@@ -36,26 +36,47 @@ const ComplianceSchema = z.array(
 
 export type Compliance = z.infer<typeof ComplianceSchema>
 
-// The service reads the project as the signed-in user, with their token
-function projectContext(projectUuid: string) {
+const ConnectionTestSchema = z.object({
+    status: z.enum(['ok', 'rejected', 'unavailable', 'unreadable', 'noKey', 'noEncryption']),
+    encryptedKey: z.string().nullish(),
+})
+
+export type ConnectionTest = z.infer<typeof ConnectionTestSchema>
+
+// The service calls the wizard as the signed-in user, with their token
+function wizardContext(encryptedKey: string) {
     const { apiUrl, token } = getApiUrlAndToken()
-    return { wizardApiUrl: apiUrl, projectUuid, userToken: token ?? '' }
+    return { wizardApiUrl: apiUrl, userToken: token ?? '', encryptedKey }
 }
 
 function post<TSchema extends z.ZodTypeAny>(path: string, body: unknown, schema: TSchema) {
     return requestJson(`${__API_URL__}${path}`, schema, { method: 'POST', body })
 }
 
-export function searchRecords(projectUuid: string, settings: IntegrationSettingsData, q: string) {
+export function searchRecords(
+    projectUuid: string,
+    encryptedKey: string,
+    integrationSettings: IntegrationSettingsData,
+    q: string,
+) {
     return post(
         '/search',
-        { ...projectContext(projectUuid), ...settings, q },
+        { ...wizardContext(encryptedKey), projectUuid, ...integrationSettings, q },
         z.array(RecordSchema),
     )
 }
 
-export function checkCompliance(projectUuid: string) {
-    return post('/compliance', projectContext(projectUuid), ComplianceSchema)
+export function checkCompliance(projectUuid: string, encryptedKey: string) {
+    return post('/compliance', { ...wizardContext(encryptedKey), projectUuid }, ComplianceSchema)
+}
+
+// Without a new key, tests the saved one
+export function testConnection(newKey: string, encryptedKey: string) {
+    return post(
+        '/connection-test',
+        { ...wizardContext(encryptedKey), newKey },
+        ConnectionTestSchema,
+    )
 }
 
 export function recordUrl(record: { id: number; doi?: string | null }) {

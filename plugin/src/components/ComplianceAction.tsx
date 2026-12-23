@@ -10,21 +10,23 @@ import { List, ListItem } from '@ds-wizard/plugin-sdk/ui/ListItem'
 import { Muted, Subtitle } from '@ds-wizard/plugin-sdk/ui/Text'
 import { useEffect, useState } from 'react'
 
+import { SettingsData } from '../data/settings-data'
 import { checkCompliance, Compliance, recordTitle, recordUrl } from '../service'
 
 export function ComplianceAction({
     project,
+    settings: { encryptedKey },
     onActionClose,
-}: ProjectActionComponentProps<null, null>) {
+}: ProjectActionComponentProps<SettingsData, null>) {
     const [result, setResult] = useState<Compliance | null>(null)
     const [error, setError] = useState<string | undefined>()
 
     useEffect(() => {
         if (!project) return
-        checkCompliance(project.uuid)
+        checkCompliance(project.uuid, encryptedKey)
             .then(setResult)
             .catch(() => setError('The compliance check is not available.'))
-    }, [project])
+    }, [project, encryptedKey])
 
     return (
         <>
