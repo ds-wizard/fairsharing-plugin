@@ -1,0 +1,62 @@
+[project]
+name = "fairsharing-plugin-service"
+version = "0.1.0"
+description = "Service for the FAIRsharing plugin: GraphQL search, policy-aware suggestions and policy compliance."
+keywords = ["wizard", "plugin", "fairsharing"]
+license = "MIT"
+authors = [
+    { name = "Marek Suchánek", email = "marek.suchanek@ds-wizard.org" }
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "License :: OSI Approved :: MIT",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+]
+requires-python = ">=3.13, <4"
+dependencies = [
+    "fastapi>=0.120,<1.0",
+    "httpx>=0.28,<1.0",
+]
+
+[dependency-groups]
+dev = [
+    "uvicorn",
+    "ruff",
+    "ty",
+    "pytest",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.25,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "src"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 80
+indent-width = 4
+include = ["src/**/*.py"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",
+    "CPY",
+    "PGH003",
+]
+preview = true
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "INP001", "PLR2004"]

@@ -1,0 +1,257 @@
+{
+  "id": "dsw.fairsharing-test",
+  "name": "FAIRsharing Test",
+  "version": "0.1.0",
+  "metamodelVersion": 21,
+  "packages": [
+    {
+      "id": "dsw.fairsharing-test",
+      "name": "FAIRsharing Test",
+      "version": "0.1.0",
+      "phase": "ReleasedKnowledgeModelPackagePhase",
+      "metamodelVersion": 21,
+      "description": "Test KM for the FAIRsharing plugin.",
+      "readme": "# FAIRsharing Test\n\nTests the FAIRsharing plugin: policy search, policy-aware standards and repositories, and the compliance project action.",
+      "license": "Apache-2.0",
+      "language": "en",
+      "previousPackageId": null,
+      "previousPackageVersion": null,
+      "forkOfPackageId": null,
+      "forkOfPackageVersion": null,
+      "mergeCheckpointPackageId": null,
+      "mergeCheckpointPackageVersion": null,
+      "events": [
+        {
+          "uuid": "89bbc591-5e79-583c-8ceb-2d4f78b56702",
+          "parentUuid": "00000000-0000-0000-0000-000000000000",
+          "entityUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "content": {
+            "annotations": [],
+            "eventType": "AddKnowledgeModelEvent"
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "93ae1aec-2dd8-5ae6-aa64-1b631a3e49b4",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "d3731c1e-083a-5258-8629-73b7ee54a407",
+          "content": {
+            "annotations": [],
+            "eventType": "AddIntegrationEvent",
+            "integrationType": "PluginIntegration",
+            "name": "FAIRsharing policies",
+            "pluginUuid": "2a5df1ea-5100-4fad-8973-672febbb27e6",
+            "pluginIntegrationId": "fairsharing",
+            "pluginIntegrationSettings": {
+              "registry": "policy",
+              "policyMode": "none"
+            }
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "289c9752-6d52-5321-8389-8083f90d8ceb",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "2c2029f9-0ecc-52aa-b364-3cd8c74a00b8",
+          "content": {
+            "annotations": [],
+            "eventType": "AddIntegrationEvent",
+            "integrationType": "PluginIntegration",
+            "name": "FAIRsharing standards",
+            "pluginUuid": "2a5df1ea-5100-4fad-8973-672febbb27e6",
+            "pluginIntegrationId": "fairsharing",
+            "pluginIntegrationSettings": {
+              "registry": "standard",
+              "policyMode": "none"
+            }
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "f1b3a5e3-4416-5715-9d48-073a3715c247",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "ecbe717c-7b2d-546d-96f8-ebb93e82b595",
+          "content": {
+            "annotations": [],
+            "eventType": "AddIntegrationEvent",
+            "integrationType": "PluginIntegration",
+            "name": "FAIRsharing standards (policies first)",
+            "pluginUuid": "2a5df1ea-5100-4fad-8973-672febbb27e6",
+            "pluginIntegrationId": "fairsharing",
+            "pluginIntegrationSettings": {
+              "registry": "standard",
+              "policyMode": "boost"
+            }
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "a200a15d-8f2d-5202-8086-64f67c51d4c6",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "84a08132-46d4-5d87-a73b-88aca868eb4f",
+          "content": {
+            "annotations": [],
+            "eventType": "AddIntegrationEvent",
+            "integrationType": "PluginIntegration",
+            "name": "FAIRsharing databases (policies only)",
+            "pluginUuid": "2a5df1ea-5100-4fad-8973-672febbb27e6",
+            "pluginIntegrationId": "fairsharing",
+            "pluginIntegrationSettings": {
+              "registry": "database",
+              "policyMode": "only"
+            }
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "3d0b0fcc-33ca-57f3-ba40-65127cd548d8",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "45d1c860-49cc-538e-abaa-b12659f15edb",
+          "content": {
+            "annotations": [],
+            "eventType": "AddChapterEvent",
+            "title": "Policies",
+            "text": "The policies that apply to the project."
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "2054a1ff-19a0-58e3-a4d5-b19dfa12f45e",
+          "parentUuid": "45d1c860-49cc-538e-abaa-b12659f15edb",
+          "entityUuid": "855c80ab-1bb7-5b02-9a70-2880d9361bae",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "ListQuestion",
+            "title": "Applicable policies",
+            "text": "Add each funder, journal or institutional policy.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "40b11f82-6217-53c1-926f-a9cfb7547872",
+          "parentUuid": "855c80ab-1bb7-5b02-9a70-2880d9361bae",
+          "entityUuid": "7f72178a-8988-5383-9e09-c86dba125b94",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "IntegrationQuestion",
+            "title": "Policy",
+            "text": "Search FAIRsharing policies.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null,
+            "integrationUuid": "d3731c1e-083a-5258-8629-73b7ee54a407",
+            "variables": {}
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "3076f21f-5ea9-5231-9a86-cb81df831b9a",
+          "parentUuid": "c72fc410-f273-5a0e-b887-8b75e53f1bf2",
+          "entityUuid": "35cd6cca-5db2-5736-9471-23e21346a708",
+          "content": {
+            "annotations": [],
+            "eventType": "AddChapterEvent",
+            "title": "Datasets",
+            "text": "Standards and repositories for each dataset."
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "2b03e9b1-6c2e-5c9b-98b3-5549bc9f21d7",
+          "parentUuid": "35cd6cca-5db2-5736-9471-23e21346a708",
+          "entityUuid": "a1ae2f14-42df-5c0d-a7d8-1c6efec15faf",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "ListQuestion",
+            "title": "Datasets",
+            "text": "Add each dataset.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "7a855ff7-a578-5b43-be42-9993c5aa0e15",
+          "parentUuid": "a1ae2f14-42df-5c0d-a7d8-1c6efec15faf",
+          "entityUuid": "51a32059-654c-5f3f-8704-9cd5a686a855",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "ValueQuestion",
+            "title": "Name",
+            "text": null,
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null,
+            "valueType": "StringQuestionValueType",
+            "validations": []
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "acba933a-14a3-584d-8fa6-9595b174330e",
+          "parentUuid": "a1ae2f14-42df-5c0d-a7d8-1c6efec15faf",
+          "entityUuid": "c5f786e9-9783-5e1d-83db-3a2eca63bb1d",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "IntegrationQuestion",
+            "title": "Metadata standard",
+            "text": "Plain search: the standards of the chosen policies are marked.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null,
+            "integrationUuid": "ecbe717c-7b2d-546d-96f8-ebb93e82b595",
+            "variables": {}
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "94ea1b44-1734-5894-92f7-f1c8bdc4009b",
+          "parentUuid": "a1ae2f14-42df-5c0d-a7d8-1c6efec15faf",
+          "entityUuid": "ce0da6c3-93c6-5cb6-bbb3-010b19587623",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "IntegrationQuestion",
+            "title": "Other standard",
+            "text": "Plain search, without the policies.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null,
+            "integrationUuid": "2c2029f9-0ecc-52aa-b364-3cd8c74a00b8",
+            "variables": {}
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        },
+        {
+          "uuid": "bc7cf673-87c7-5a8c-be66-a9014f193f9c",
+          "parentUuid": "a1ae2f14-42df-5c0d-a7d8-1c6efec15faf",
+          "entityUuid": "e141b4c8-a382-5195-b590-b206c8a8d6b4",
+          "content": {
+            "annotations": [],
+            "eventType": "AddQuestionEvent",
+            "questionType": "IntegrationQuestion",
+            "title": "Repository",
+            "text": "Only the databases the chosen policies recommend.",
+            "requiredPhaseUuid": null,
+            "tagUuids": [],
+            "prefill": null,
+            "integrationUuid": "84a08132-46d4-5d87-a73b-88aca868eb4f",
+            "variables": {}
+          },
+          "createdAt": "2026-12-09T00:00:00Z"
+        }
+      ],
+      "nonEditable": false,
+      "createdAt": "2026-12-09T00:00:00Z"
+    }
+  ]
+}
