@@ -132,6 +132,18 @@ def test_rejected_graphql_key_is_bad_gateway(upstream):
         assert c.post('/search', json={**CTX, 'q': 'a'}).status_code == 502
 
 
+def test_works_mounted_in_the_gateway(upstream):
+    gateway = fastapi.FastAPI()
+    app = create_app(
+        Config(FS, 'secret', (WIZARD,)),
+        httpx.MockTransport(upstream.handle),
+    )
+    gateway.mount('/plugin', app)
+    with fastapi.testclient.TestClient(gateway) as c:
+        response = c.post('/plugin/search', json={**CTX, 'q': 'a'})
+    assert response.status_code == 200
+
+
 def test_rejects_unknown_wizard_and_bad_token(client):
     res = client.post('/search', json={**CTX, 'wizardApiUrl': 'http://evil'})
     assert res.status_code == 403

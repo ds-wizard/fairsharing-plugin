@@ -1,6 +1,4 @@
-import contextlib
 import logging
-from collections.abc import AsyncIterator
 
 import fastapi
 import fastapi.middleware.cors
@@ -36,18 +34,15 @@ def create_app(
 ) -> fastapi.FastAPI:
     cfg = cfg or Config.from_env()
 
-    @contextlib.asynccontextmanager
-    async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
-        async with httpx.AsyncClient(transport=transport) as client:
-            app.state.fs = FAIRsharingClient(cfg, client)
-            app.state.wizard = WizardClient(client)
-            yield
-
     app = fastapi.FastAPI(
         title='FAIRsharing Plugin Service',
-        version='0.1.0',
-        lifespan=lifespan,
+        version='0.1.1',
     )
+    # not in a lifespan: the wizard's gateway mounts this app, and mounted
+    # apps do not run theirs
+    client = httpx.AsyncClient(transport=transport)
+    app.state.fs = FAIRsharingClient(cfg, client)
+    app.state.wizard = WizardClient(client)
 
     app.add_middleware(
         middleware_class=fastapi.middleware.cors.CORSMiddleware,  # type: ignore

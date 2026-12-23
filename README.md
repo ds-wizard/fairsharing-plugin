@@ -122,12 +122,16 @@ npm run build
 ```
 
 Test KM: `python3 km/build.py`, then import `km/dsw.fairsharing-test_0.1.0.km` into a wizard that has the
-plugin installed. For a wizard on KM metamodel 20 (5.0), build it with `python3 km/build.py 20 OUT.km`.
+plugin installed. For a wizard on KM metamodel 20 (5.0 and 5.1), build it with `python3 km/build.py 20 OUT.km`.
 
 A local wizard loads the plugin from a row in its `plugin` table (`uuid`, `url` of the served `dist/`,
 `enabled`, `tenant_uuid`).
 
 ## Changelog
+
+### 0.1.1
+
+The service works in the wizard gateway, where every search failed.
 
 ### 0.1.0
 

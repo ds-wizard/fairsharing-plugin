@@ -1,6 +1,6 @@
 {
     "name": "dsw-fairsharing-plugin",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "FAIRsharing standards, databases and policies in the questionnaire, with policy-aware search and a compliance check.",
     "license": "MIT",
     "author": "Marek Suchánek",
